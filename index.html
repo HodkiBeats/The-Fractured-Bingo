@@ -76,8 +76,9 @@
 <script>
 /* ===== CONFIG ===== */
 const BASE='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5mckUT7MVl5T3OsuXsEyjVbbHsYlR8-fgXX_58kEi8s7RYC4SLiUrj0uv5PV1KYYFX2-oIBhCUXjK/pub';
+const LIVE='https://docs.google.com/spreadsheets/d/1rQGwz53rNHTVBm2j40iZqeKvzpWGZsIDCknUY53ECD4/gviz/tq';
 const GIDS={teams:'200',1:'201',2:'202',3:'203',4:'204'};
-const IMG_DIR='images/', IMG_EXT='.png', REFRESH_MS=60000;
+const IMG_DIR='images/', IMG_EXT='.png', REFRESH_MS=30000;
 /* Tile images: add 'TILE-ID': 'https://oldschool.runescape.wiki/images/File_name.png' to use a wiki image.
    Tiles not listed use images/<tile-id>.png from the repo; if that is missing too, the short name shows instead. */
 const IMG_URLS={
@@ -119,11 +120,14 @@ function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;
  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.length>1||r[0]!=='')rows.push(r);r=[]}
  else f+=c}
  if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
-async function getCSV(gid,label){
- let res;try{res=await fetch(`${BASE}?gid=${gid}&single=true&output=csv`,{mode:'cors',cache:'no-store'})}catch(e){throw new Error(`${label}: network or CORS error (${e.message})`)}
+async function fetchCSV(url,label){
+ let res;try{res=await fetch(url,{mode:'cors',cache:'no-store'})}catch(e){throw new Error(`${label}: network or CORS error (${e.message})`)}
  if(!res.ok)throw new Error(`${label}: HTTP ${res.status}`);
- const txt=await res.text();if(/^\s*<(!doctype|html)/i.test(txt))throw new Error(`${label}: got a web page instead of CSV (check the tab is published)`);
+ const txt=await res.text();if(/^\s*<(!doctype|html)/i.test(txt))throw new Error(`${label}: got a web page instead of CSV`);
  return parseCSV(txt)}
+async function getCSV(gid,label){
+ try{return await fetchCSV(`${LIVE}?tqx=out:csv&headers=1&gid=${gid}&_=${Date.now()}`,label)}
+ catch(e){return fetchCSV(`${BASE}?gid=${gid}&single=true&output=csv`,label)}}
 async function load(){
  const jobs=[['Teams',GIDS.teams],...[1,2,3,4].map(n=>['Team '+n,GIDS[n]])];
  const res=await Promise.allSettled(jobs.map(([l,g])=>getCSV(g,l)));
