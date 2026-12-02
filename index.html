@@ -207,7 +207,9 @@ const touchUI=()=>lastPtr==='touch'||(lastPtr!=='mouse'&&(matchMedia('(hover:non
 function placeSheet(){const panel=$('#sheetPanel'),vv=window.visualViewport,de=document.documentElement;
  /* full-screen: fill exactly what is visible (smaller than the layout viewport when pinch-zoomed) */
  const vx=vv?vv.offsetLeft:0,vy=vv?vv.offsetTop:0,vw=vv?vv.width:de.clientWidth,vh=vv?vv.height:innerHeight;
- const st=panel.style;st.left=vx+'px';st.top=vy+'px';st.width=vw+'px';st.height=vh+'px'}
+ /* counter the pinch-zoom so the card always shows at its normal size */
+ const k=vv&&vv.scale>1?vv.scale:1;
+ const st=panel.style;st.left=vx+'px';st.top=vy+'px';st.width=(vw*k)+'px';st.height=(vh*k)+'px';st.transformOrigin='0 0';st.transform=k>1?`scale(${1/k})`:''}
 let sheetEl=null;
 function openSheet(h,el){hideTip();sheetBody.innerHTML=h;sheetEl=el;sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');placeSheet()}
 if(window.visualViewport){const re=()=>{if(sheet.classList.contains('open'))placeSheet()};visualViewport.addEventListener('resize',re);visualViewport.addEventListener('scroll',re)}
